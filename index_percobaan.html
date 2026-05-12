@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dunia Botani Ajaib 🌿</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --sky: linear-gradient(#87CEEB, #E0F7FA);
+            --grass: linear-gradient(to bottom, #7cfc00, #2e7d32);
+            --accent: #FF7043;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        /* --- BACKGROUND LAYERED ANIMATION --- */
+        .world {
+            position: fixed; width: 100%; height: 100%; z-index: -1;
+            background: var(--sky);
+        }
+
+        .sun { position: absolute; top: 30px; left: 40px; font-size: 70px; filter: drop-shadow(0 0 20px yellow); animation: rotate 10s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .mountain {
+            position: absolute; bottom: 15vh; width: 100%; height: 300px;
+            background: #90A4AE; clip-path: polygon(0% 100%, 20% 40%, 45% 85%, 65% 20%, 85% 70%, 100% 100%);
+            opacity: 0.4;
+        }
+
+        .ground {
+            position: absolute; bottom: 0; width: 100%; height: 18vh;
+            background: var(--grass); border-top: 10px solid #a5d6a7;
+        }
+
+        .flying-bird {
+            position: absolute; font-size: 30px; top: 15%;
+            animation: fly 15s linear infinite;
+        }
+        @keyframes fly { from { left: -50px; } to { left: 105vw; } }
+
+        /* Efek Daun/Bunga Berguguran */
+        .petal {
+            position: absolute; background: #ffc0cb; border-radius: 150% 0 150% 0;
+            opacity: 0.7; animation: fall 7s linear infinite; z-index: 0;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); left: var(--x); }
+            100% { transform: translateY(110vh) rotate(360deg); left: calc(var(--x) + 100px); }
+        }
+
+        /* --- UI GLASSMORPHISM --- */
+        #app { display: flex; justify-content: center; align-items: center; height: 100vh; position: relative; z-index: 10; }
+
+        .card {
+            width: 850px; height: 550px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 50px; border: 10px solid rgba(255,255,255,0.6);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            position: relative; overflow: hidden; display: flex;
+        }
+
+        /* Navigasi Samping */
+        .sidebar {
+            width: 220px; background: rgba(76, 175, 80, 0.15);
+            display: flex; flex-direction: column; padding: 25px; gap: 12px;
+            border-right: 2px solid rgba(0,0,0,0.05);
+        }
+
+        .main-content { flex: 1; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+
+        /* --- BUTTONS --- */
+        .btn-side {
+            background: white; border: none; padding: 14px; border-radius: 18px;
+            font-weight: 700; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 5px 0 #81C784; font-family: 'Quicksand', sans-serif;
+            font-size: 14px; text-align: left;
+        }
+        .btn-side:hover { transform: translateY(-3px); background: #f1f8e9; }
+        .btn-side.active { background: #4CAF50; color: white; box-shadow: 0 5px 0 #2E7D32; }
+
+        .btn-quiz {
+            background: var(--accent); color: white; border: none;
+            padding: 18px 45px; border-radius: 50px; font-size: 22px;
+            font-family: 'Fredoka', cursive; cursor: pointer;
+            box-shadow: 0 8px 0 #D84315; margin-top: 20px; transition: 0.2s;
+        }
+        .btn-quiz:active { transform: translateY(4px); box-shadow: 0 4px 0 #D84315; }
+
+        /* --- KUIS --- */
+        .quiz-option {
+            width: 100%; background: white; border: 3px solid #eee;
+            padding: 15px; margin: 10px 0; border-radius: 20px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+            box-shadow: 0 4px 0 #ddd;
+        }
+        .quiz-option:hover { background: #fffde7; transform: scale(1.02); }
+        .quiz-option.correct { background: #81c784 !important; border-color: #2e7d32; color: white; box-shadow: 0 4px 0 #1b5e20; }
+        .quiz-option.wrong { background: #e57373 !important; border-color: #c62828; color: white; box-shadow: 0 4px 0 #b71c1c; }
+
+        .slide { display: none; text-align: center; width: 100%; }
+        .slide.active { display: flex; flex-direction: column; align-items: center; justify-content: center; animation: slideUp 0.5s ease; }
+
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .progress-bar { width: 100%; height: 12px; background: #eee; position: absolute; top: 0; left: 0; }
+        #progress { height: 100%; background: #4caf50; width: 0%; transition: 0.5s; border-radius: 0 10px 10px 0; }
+
+        #music-btn { margin-top: auto; background: #e1bee7; box-shadow: 0 5px 0 #9c27b0; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="world" id="petal-container">
+        <div class="sun">☀️</div>
+        <div class="flying-bird">🕊️</div>
+        <div class="mountain"></div>
+        <div class="ground"></div>
+    </div>
+
+    <div id="app">
+        <div class="card">
+            <div class="progress-bar"><div id="progress"></div></div>
+
+            <!-- SIDEBAR -->
+            <div class="sidebar" id="sidebar">
+                <h2 style="color:#2e7d32; font-family:'Fredoka'; margin-bottom:20px;">Menu Utama</h2>
+                <button class="btn-side active" id="btn-start" onclick="showSection('start')">🏠 Beranda</button>
+                <button class="btn-side" id="btn-m1" onclick="showSection('m1')">🥕 Materi: Akar</button>
+                <button class="btn-side" id="btn-m2" onclick="showSection('m2')">🌳 Materi: Batang</button>
+                <button class="btn-side" id="btn-m3" onclick="showSection('m3')">🍃 Materi: Daun</button>
+                <hr style="width:100%; border:1px solid rgba(0,0,0,0.1); margin: 10px 0;">
+                <button class="btn-side" style="background:#ffeb3b; box-shadow: 0 5px 0 #fbc02d;" onclick="startQuiz()">📝 Uji Nyali (Kuis)</button>
+                
+                <!-- Kontrol Musik -->
+                <button id="music-btn" class="btn-side" onclick="toggleMusic()">🎵 Putar Musik</button>
+            </div>
+
+            <div class="main-content">
+                <!-- BERANDA -->
+                <div id="start" class="slide active">
+                    <span style="font-size:120px">👨‍🌾</span>
+                    <h1 style="font-size:40px; color:#2e7d32; margin-top:10px;">Halo Sobat Hijau!</h1>
+                    <p style="font-size:18px;">Aku adalah Pak Tani. Ayo bantu aku mengenali rahasia tumbuhan sebelum kita mulai menanam di kebun!</p>
+                </div>
+
+                <!-- MATERI -->
+                <div id="m1" class="slide">
+                    <span style="font-size:120px">🥕</span>
+                    <h2 style="color:#e64a19">Akar si Pencari Air</h2>
+                    <div style="background:rgba(255,255,255,0.6); padding:20px; border-radius:20px; border-left:8px solid #ff7043">
+                        <p style="font-size:18px;">Akar tersembunyi di dalam tanah. Tugasnya berat lho! Ia <b>menyerap air</b> dan <b>zat hara</b> (makanan tumbuhan) supaya pohon tidak haus.</p>
+                    </div>
+                </div>
+
+                <div id="m2" class="slide">
+                    <span style="font-size:120px">🌳</span>
+                    <h2 style="color:#388e3c">Batang si Lift Pintar</h2>
+                    <div style="background:rgba(255,255,255,0.6); padding:20px; border-radius:20px; border-left:8px solid #4caf50">
+                        <p style="font-size:18px;">Batang itu seperti lift! Ia mengantar air dari akar ke daun. Batang juga yang bikin pohon bisa berdiri tegak ditiup angin.</p>
+                    </div>
+                </div>
+
+                <div id="m3" class="slide">
+                    <span style="font-size:120px">🍳</span>
+                    <h2 style="color:#1976d2">Daun si Koki Hebat</h2>
+                    <div style="background:rgba(255,255,255,0.6); padding:20px; border-radius:20px; border-left:8px solid #2196f3">
+                        <p style="font-size:18px;">Di daunlah masakan dibuat! Dengan bantuan <b>Matahari</b> dan <b>Klorofil</b>, daun memasak makanan dalam proses bernama <b>Fotosintesis</b>.</p>
+                    </div>
+                </div>
+
+                <!-- KUIS -->
+                <div id="quiz" class="slide">
+                    <h3 id="q-title" style="color:#555">Soal 1</h3>
+                    <p id="q-text" style="font-size:24px; font-weight:bold; color:#222; margin: 20px 0;">Pertanyaan...</p>
+                    <div id="q-options" style="width:90%"></div>
+                    <button id="next-q" class="btn-quiz" style="display:none; font-size:18px" onclick="loadQuestion()">Lanjut Soal Berikutnya →</button>
+                </div>
+
+                <!-- FINISH -->
+                <div id="finish" class="slide">
+                    <span id="final-icon" style="font-size:120px">🏆</span>
+                    <h1 id="final-msg" style="font-size:45px; color:#2e7d32">Luar Biasa!</h1>
+                    <p style="font-size:20px">Skor kecerdasan tumbuhanmu:</p>
+                    <h1 id="final-score" style="font-size:80px; color:var(--accent); margin:10px 0;">0</h1>
+                    <button class="btn-quiz" onclick="location.reload()">Main Lagi dari Awal 🔄</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        let score = 100;
+        let currentQ = 0;
+        let musicPlaying = false;
+        let musicInterval;
+
+        // --- SISTEM MUSIK CERIA (REVISI) ---
+        // Melodi lagu anak-anak (Do-Re-Mi-Fa-Sol)
+        const melody = [
+            261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00, // Twinkle Twinkle
+            349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63  // Little Star
+        ];
+        let noteIdx = 0;
+
+        function playNote() {
+            if (!musicPlaying) return;
+            
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            
+            o.type = 'triangle'; // Suara lebih bulat seperti piano mainan
+            o.frequency.setValueAtTime(melody[noteIdx], ctx.currentTime);
+            
+            g.gain.setValueAtTime(0, ctx.currentTime);
+            g.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+            
+            o.connect(g);
+            g.connect(ctx.destination);
+            
+            o.start();
+            o.stop(ctx.currentTime + 0.5);
+            
+            noteIdx = (noteIdx + 1) % melody.length;
+        }
+
+        function toggleMusic() {
+            if (!musicPlaying) {
+                if (ctx.state === 'suspended') ctx.resume();
+                musicPlaying = true;
+                musicInterval = setInterval(playNote, 400); // Tempo ceria
+                document.getElementById('music-btn').innerText = "🔊 Musik: ON";
+                document.getElementById('music-btn').style.background = "#81c784";
+            } else {
+                musicPlaying = false;
+                clearInterval(musicInterval);
+                document.getElementById('music-btn').innerText = "🔇 Musik: OFF";
+                document.getElementById('music-btn').style.background = "#e1bee7";
+            }
+        }
+
+        // --- ANIMASI LATAR ---
+        function createPetals() {
+            const container = document.getElementById('petal-container');
+            for(let i=0; i<15; i++) {
+                let p = document.createElement('div');
+                p.className = 'petal';
+                p.style.width = Math.random() * 15 + 10 + 'px';
+                p.style.height = Math.random() * 10 + 5 + 'px';
+                p.style.setProperty('--x', Math.random() * 100 + 'vw');
+                p.style.animationDelay = Math.random() * 5 + 's';
+                p.style.background = `hsl(${Math.random() * 360}, 70%, 80%)`;
+                container.appendChild(p);
+            }
+        }
+        createPetals();
+
+        // --- LOGIKA APLIKASI ---
+        const questions = [
+            { q: "Apa fungsi utama akar?", a: ["Memasak makanan", "Menyerap air & hara", "Tempat bunga"], c: 1 },
+            { q: "Zat hijau daun disebut apa?", a: ["Klorofil", "Klorox", "Pelangi"], c: 0 },
+            { q: "Apa yang dibutuhkan untuk fotosintesis?", a: ["Susu & Keju", "Air & Matahari", "Batu & Tanah"], c: 1 },
+            { q: "Bagian yang membawa air ke daun adalah...", a: ["Duri", "Batang", "Akar"], c: 1 },
+            { q: "Gas apa yang dihasilkan tumbuhan?", a: ["Asap kendaraan", "Oksigen", "LPG"], c: 1 },
+            { q: "Di mana biji biasanya disimpan?", a: ["Di dalam buah", "Di atas akar", "Di bawah tanah"], c: 0 },
+            { q: "Lubang napas daun namanya apa?", a: ["Pori-pori", "Stomata", "Hidung"], c: 1 },
+            { q: "Energi memasak daun berasal dari?", a: ["Baterai", "Sinar Matahari", "Api Unggun"], c: 1 },
+            { q: "Tumbuhan bernapas menghirup apa?", a: ["Karbondioksida", "Oksigen", "Nitrogen"], c: 0 },
+            { q: "Masak makanan di daun disebut...", a: ["Reboisasi", "Fotosintesis", "Masak-masakan"], c: 1 }
+        ];
+
+        function showSection(id) {
+            playSfx(600, 0.1);
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.btn-side').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            const btn = document.getElementById('btn-' + id);
+            if(btn) btn.classList.add('active');
+        }
+
+        function startQuiz() {
+            playSfx(800, 0.2);
+            document.getElementById('sidebar').style.display = 'none';
+            showSection('quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if(currentQ >= questions.length) {
+                showFinish();
+                return;
+            }
+            document.getElementById('next-q').style.display = 'none';
+            const data = questions[currentQ];
+            document.getElementById('q-title').innerText = `Tantangan ${currentQ + 1} dari 10`;
+            document.getElementById('q-text').innerText = data.q;
+            
+            const optDiv = document.getElementById('q-options');
+            optDiv.innerHTML = '';
+            data.a.forEach((opt, i) => {
+                const b = document.createElement('div');
+                b.className = 'quiz-option';
+                b.innerText = opt;
+                b.onclick = () => checkAns(b, i, data.c);
+                optDiv.appendChild(b);
+            });
+            document.getElementById('progress').style.width = (currentQ * 10) + "%";
+        }
+
+        function checkAns(btn, idx, correct) {
+            document.querySelectorAll('.quiz-option').forEach(o => o.style.pointerEvents = 'none');
+            if(idx === correct) {
+                btn.classList.add('correct');
+                playSfx(800, 0.2); setTimeout(() => playSfx(1000, 0.2), 100);
+            } else {
+                btn.classList.add('wrong');
+                score -= 10;
+                playSfx(150, 0.4, 'sawtooth');
+            }
+            document.getElementById('next-q').style.display = 'inline-block';
+            currentQ++;
+        }
+
+        function showFinish() {
+            showSection('finish');
+            document.getElementById('progress').style.width = "100%";
+            document.getElementById('final-score').innerText = score;
+            if(score < 70) {
+                document.getElementById('final-icon').innerText = '🌱';
+                document.getElementById('final-msg').innerText = 'Semangat Belajar Lagi!';
+            }
+        }
+
+        function playSfx(f, d, t='sine') {
+            if(ctx.state === 'suspended') ctx.resume();
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = t; o.frequency.value = f; g.gain.value = 0.1;
+            o.connect(g); g.connect(ctx.destination);
+            o.start(); o.stop(ctx.currentTime + d);
+        }
+    </script>
+</body>
+</html>
